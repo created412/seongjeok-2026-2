@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>성적평가안 수합 (2026학년도 2학기말)</title>
+<style id="adminStyle">
+  body { margin: 0; background: #e9ebef; font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+  .loading { padding: 80px 20px; text-align: center; color: #4b5563; font-size: 15px; }
+  .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .login form { background: #fff; padding: 34px 38px; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.15); width: 340px; text-align: center; }
+  .login h1 { font-size: 20px; margin: 0 0 6px; }
+  .login p { font-size: 13.5px; color: #4b5563; margin: 0 0 16px; }
+  .login input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; }
+  .login button { width: 100%; margin-top: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 10px; border: 0; border-radius: 7px; background: #2563eb; color: #fff; cursor: pointer; }
+  .login .err { color: #dc2626; margin: 12px 0 0; min-height: 1.2em; }
+
+  .abar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 18px; background: #1f2937; color: #fff; font-size: 14px; }
+  .abar .ttl { margin-right: auto; font-weight: 700; font-size: 15px; }
+  .abar .ttl small { display: block; font-weight: 400; font-size: 12px; color: #9ca3af; }
+  .abar button, .strip button { font: inherit; font-size: 13px; cursor: pointer; padding: 7px 13px; border-radius: 6px; border: 1px solid #4b5563; background: #374151; color: #fff; }
+  .abar button:hover { background: #4b5563; }
+  .abar button.main { background: #2563eb; border-color: #2563eb; font-weight: 700; }
+
+  .board { width: 210mm; max-width: calc(100% - 24px); margin: 18px auto 0; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.12); padding: 16px 20px 18px; box-sizing: border-box; }
+  .board h2 { font-size: 15px; margin: 0 0 4px; line-height: 1.5; }
+  .board .sum { font-size: 13.5px; color: #374151; margin: 0 0 10px; }
+  .board .sum b.no { color: #dc2626; }
+  .board .sum b.ok { color: #15803d; }
+  .board table.bd { width: 100%; border-collapse: collapse; border: 0; table-layout: auto; }
+  .board table.bd th, .board table.bd td { border: 0; border-bottom: 1px solid #e5e7eb; padding: 6px 8px; font-size: 13.5px; text-align: left; height: auto; background: none; font-weight: 400; }
+  .board table.bd th { font-weight: 700; color: #4b5563; font-size: 12.5px; }
+  .board .no { color: #dc2626; font-weight: 700; }
+  .board .ok { color: #15803d; font-weight: 700; }
+  .board a { color: #2563eb; cursor: pointer; text-decoration: underline; }
+
+  .strip { width: 210mm; max-width: calc(100% - 24px); margin: 26px auto -8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #111827; box-sizing: border-box; }
+  .strip .who { margin-right: auto; font-weight: 700; }
+  .strip .who small { font-weight: 400; color: #4b5563; }
+  .strip select { font: inherit; font-size: 13px; padding: 5px 6px; border-radius: 6px; border: 1px solid #cbd5e1; }
+  .strip button { background: #fff; color: #111827; border-color: #cbd5e1; padding: 6px 11px; }
+  .strip button.del { color: #dc2626; }
+  .empty { text-align: center; color: #6b7280; padding: 40px 0 80px; font-size: 14px; }
+  .azs { width: auto !important; min-width: .5em; height: auto !important; outline: 0; }
+  .azs.nm { margin: 0 1.5mm 0 5mm; }
+  #pages { padding-bottom: 40px; }
+
+  @media print {
+    .abar, .board, .strip, .login, .loading, .empty { display: none !important; }
+    #pages { padding: 0; }
+    .sub { break-after: page; page-break-after: always; }
+    .sub:last-child { break-after: auto; page-break-after: auto; }
+    body.one .sub:not(.sel) { display: none; }
+    body.one .sub.sel { break-after: auto; page-break-after: auto; }
+  }
+</style>
+</head>
+<body class="pk">
+
+<div id="loading" class="loading">불러오는 중…</div>
+
+<div id="login" class="login" hidden>
+  <form id="loginForm">
+    <h1>성적평가안 수합</h1>
+    <p>2026학년도 2학기말 · 교사 비밀번호를 입력하세요.</p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="비밀번호">
+    <button type="submit">들어가기</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="abar">
+    <div class="ttl">2026학년도 2학기말 성적평가안 수합<small>여기서 칸을 고치면 인쇄에만 반영되고 저장되지는 않습니다.</small></div>
+    <button type="button" id="btnReload">새로고침</button>
+    <button type="button" class="main" id="btnPrintAll">제출된 반 전체 인쇄</button>
+    <button type="button" id="btnLogout">로그아웃</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div id="pages"></div>
+</div>
+
+<script type="module">
+const FB = { apiKey: 'AIzaSyBu0eI6GhkOb4w1BrwMmmsPq3smuaBFnas', authDomain: 'project-1b074.firebaseapp.com', projectId: 'project-1b074', appId: '1:621182089213:web:57863be4ba07dd8cf40b94' };
+const TEACHER = 'histo5731@gmail.com';
+const COL = 'gradeplan2026_2';
+const CLASSES = 10;
+const BASE_TITLE = document.title;
+
+const V = '10.12.5', base = `https://www.gstatic.com/firebasejs/${V}/`;
+const [{ initializeApp }, fs, au] = await Promise.all([
+  import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')
+]);
+const app = initializeApp(FB), db = fs.getFirestore(app), auth = au.getAuth(app);
+
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (d) => `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const show = (which) => { ['loading', 'login', 'app'].forEach((id) => { $(id).hidden = id !== which; }); };
+
+let template = null;
+let groups = {};          // 반 -> 제출 목록 (최신순)
+const chosen = {};        // 반 -> 화면에 띄운 제출 id
+
+async function loadTemplate() {
+  if (template) return;
+  const html = await (await fetch('index.html', { cache: 'no-store' })).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const st = document.createElement('style');
+  st.textContent = doc.querySelector('style').textContent;
+  document.head.insertBefore(st, $('adminStyle'));
+  template = doc.querySelector('.page');
+}
+
+function renderPage(sub) {
+  const pg = document.importNode(template, true);
+  let data = {};
+  try { data = JSON.parse(sub.json) || {}; } catch (e) { data = {}; }
+  pg.querySelectorAll('[data-k]').forEach((el) => {
+    const v = typeof data[el.dataset.k] === 'string' ? data[el.dataset.k] : '';
+    if (el.tagName === 'INPUT' && el.classList.contains('az')) {
+      const sp = document.createElement('span');
+      sp.className = 'f inl azs' + (el.id === 'fName' ? ' nm' : '');
+      sp.textContent = v;
+      sp.setAttribute('contenteditable', 'plaintext-only');
+      sp.spellcheck = false;
+      el.replaceWith(sp);
+    } else if (el.tagName === 'INPUT') {
+      el.value = v; el.setAttribute('value', v); el.autocomplete = 'off'; el.spellcheck = false;
+    } else {
+      el.textContent = v;
+    }
+  });
+  return pg;
+}
+
+function renderBoard() {
+  const done = [], missing = [];
+  let rows = '';
+  for (let c = 1; c <= CLASSES; c++) {
+    const list = groups[c] || [];
+    if (list.length) {
+      done.push(c);
+      rows += `<tr><td>2학년 ${c}반</td><td>${esc(list[0].teacher)}</td><td class="ok">제출</td><td>${fmt(list[0].at)}${list.length > 1 ? ` <small>(총 ${list.length}번 제출, 최신 것 표시)</small>` : ''}</td><td><a data-go="${c}">보기</a></td></tr>`;
+    } else {
+      missing.push(c);
+      rows += `<tr><td>2학년 ${c}반</td><td></td><td class="no">미제출</td><td></td><td></td></tr>`;
+    }
+  }
+  $('board').innerHTML = `<h2>제출 현황</h2>
+    <p class="sum"><b class="ok">제출 ${done.length}개 반</b> · ${missing.length ? `<b class="no">미제출 ${missing.length}개 반 (${missing.map((c) => c + '반').join(', ')})</b>` : '<b class="ok">모든 반 제출 완료</b>'}</p>
+    <table class="bd"><thead><tr><th>반</th><th>담임</th><th>상태</th><th>제출 시각</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('board').querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', () => {
+    const t = document.querySelector(`.sub[data-cls="${a.dataset.go}"]`);
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+function renderSub(c) {
+  const list = groups[c];
+  const cur = list.find((s) => s.id === chosen[c]) || list[0];
+  chosen[c] = cur.id;
+  const wrap = document.createElement('div');
+  wrap.className = 'sub'; wrap.dataset.cls = c;
+  const strip = document.createElement('div');
+  strip.className = 'strip';
+  strip.innerHTML = `<span class="who">2학년 ${c}반 · ${esc(cur.teacher)} <small>· ${fmt(cur.at)} 제출</small></span>` +
+    (list.length > 1 ? `<select title="제출 기록">${list.map((s, i) => `<option value="${s.id}"${s.id === cur.id ? ' selected' : ''}>${fmt(s.at)} 제출${i === 0 ? ' (최신)' : ''}</option>`).join('')}</select>` : '') +
+    `<button type="button" class="p1">이 반만 인쇄</button><button type="button" class="del">이 제출 삭제</button>`;
+  wrap.appendChild(strip);
+  wrap.appendChild(renderPage(cur));
+  const sel = strip.querySelector('select');
+  if (sel) sel.addEventListener('change', () => { chosen[c] = sel.value; wrap.replaceWith(renderSub(c)); });
+  strip.querySelector('.p1').addEventListener('click', () => printOne(wrap, c));
+  strip.querySelector('.del').addEventListener('click', async () => {
+    if (!confirm(`2학년 ${c}반 ${cur.teacher} 선생님의 ${fmt(cur.at)} 제출을 삭제할까요?`)) return;
+    try { await fs.deleteDoc(fs.doc(db, COL, cur.id)); delete chosen[c]; await reload(); }
+    catch (e) { alert('삭제하지 못했습니다. (' + (e.code || e.message) + ')'); }
+  });
+  return wrap;
+}
+
+function renderPages() {
+  const box = $('pages');
+  box.innerHTML = '';
+  let n = 0;
+  for (let c = 1; c <= CLASSES; c++) if ((groups[c] || []).length) { box.appendChild(renderSub(c)); n++; }
+  if (!n) box.innerHTML = '<p class="empty">아직 제출된 성적평가안이 없습니다.</p>';
+}
+
+async function reload() {
+  await loadTemplate();
+  const snap = await fs.getDocs(fs.query(fs.collection(db, COL), fs.orderBy('submitted', 'desc')));
+  groups = {};
+  snap.forEach((d) => {
+    const v = d.data();
+    const at = v.submitted && v.submitted.toDate ? v.submitted.toDate() : new Date();
+    (groups[v.cls] = groups[v.cls] || []).push({ id: d.id, cls: v.cls, teacher: v.teacher || '', json: v.json || '{}', at });
+  });
+  renderBoard();
+  renderPages();
+}
+
+function doPrint(title) {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.title = title;
+  window.print();
+}
+function printOne(wrap, c) {
+  document.body.classList.add('one');
+  wrap.classList.add('sel');
+  doPrint(`2026학년도 2학기말 성적평가안(2-${c})`);
+}
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('one');
+  document.querySelectorAll('.sub.sel').forEach((e) => e.classList.remove('sel'));
+  document.title = BASE_TITLE;
+});
+
+$('btnPrintAll').addEventListener('click', () => {
+  const missing = [];
+  for (let c = 1; c <= CLASSES; c++) if (!(groups[c] || []).length) missing.push(c + '반');
+  if (missing.length === CLASSES) { alert('아직 제출된 반이 없습니다.'); return; }
+  if (missing.length && !confirm(`미제출: ${missing.join(', ')}\n제출된 반만 인쇄할까요?`)) return;
+  doPrint('2026학년도 2학기말 성적평가안(2학년 전체)');
+});
+$('btnReload').addEventListener('click', async () => {
+  $('btnReload').disabled = true;
+  try { await reload(); } catch (e) { alert('불러오지 못했습니다. (' + (e.code || e.message) + ')'); }
+  $('btnReload').disabled = false;
+});
+$('btnLogout').addEventListener('click', () => au.signOut(auth));
+
+$('loginForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('loginErr').textContent = '';
+  try { await au.signInWithEmailAndPassword(auth, TEACHER, $('pw').value); }
+  catch (e) {
+    const c = (e && e.code) || '';
+    $('loginErr').textContent = /invalid-credential|wrong-password|user-not-found/.test(c) ? '비밀번호가 올바르지 않습니다.'
+      : /too-many-requests/.test(c) ? '시도가 너무 많습니다. 잠시 후 다시 해 주세요.' : '로그인하지 못했습니다. (' + (c || e.message) + ')';
+  }
+});
+
+au.onAuthStateChanged(auth, async (u) => {
+  if (u && (u.email || '').toLowerCase() === TEACHER) {
+    $('pw').value = '';
+    show('app');
+    try { await reload(); } catch (e) { $('board').innerHTML = '<p class="no">불러오지 못했습니다. (' + esc(e.code || e.message) + ')</p>'; }
+  } else {
+    if (u) await au.signOut(auth);
+    show('login');
+  }
+});
+</script>
+</body>
+</html>
