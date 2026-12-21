@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026학년도 2학기말 성적평가안(담임용)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e9ebef;
+    color: #000;
+    font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ---------- 상단 도구막대 (인쇄 안 됨) ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 10px 18px;
+    background: #1f2937; color: #fff; font-size: 14px;
+  }
+  .bar .guide { margin-right: auto; line-height: 1.5; }
+  .bar .guide b { color: #ff9a9a; }
+  .bar .saved { font-size: 12px; color: #9ca3af; min-width: 90px; text-align: right; }
+  .bar label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 13px; }
+  .bar button {
+    font: inherit; font-size: 13px; cursor: pointer;
+    padding: 7px 13px; border-radius: 6px; border: 1px solid #4b5563;
+    background: #374151; color: #fff;
+  }
+  .bar button:hover { background: #4b5563; }
+  .bar button.main { background: #2563eb; border-color: #2563eb; font-weight: 700; }
+  .bar button.main:hover { background: #1d4ed8; }
+
+  /* ---------- A4 용지 ---------- */
+  .page {
+    width: 210mm; min-height: 297mm;
+    margin: 18px auto 40px;
+    padding: 21.2mm 13.6mm 10mm 12.6mm;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(0,0,0,.18);
+  }
+  table {
+    width: 183.8mm; table-layout: fixed;
+    border-collapse: collapse;
+    border: 0.55mm solid #000;
+  }
+  th, td {
+    border: 0.2mm solid #000;
+    padding: 0; text-align: center; vertical-align: middle;
+    font-size: 8.5pt; font-weight: 400;
+  }
+  th { background: #f0f0f0; font-weight: 700; font-size: 9pt; line-height: 1.3; white-space: nowrap; }
+  th.s { font-size: 7.6pt; }
+  th small { font-size: 5.5pt; letter-spacing: -.02em; }
+  .thick-b > th, .thick-b > td { border-bottom: 0.55mm solid #000; }
+
+  h2 { font-size: 10.7pt; font-weight: 700; margin: 0; line-height: 5.9mm; letter-spacing: .02em; }
+
+  /* ---------- 입력 칸 ---------- */
+  .f {
+    display: block; width: 100%;
+    margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0;
+    background: transparent;
+    font: inherit; color: #f00; text-align: center;
+  }
+  .f::placeholder { color: #f2b3b3; opacity: 1; }
+  td.e { cursor: text; }
+  .m { white-space: pre-wrap; word-break: keep-all; line-height: 1.32; padding: 1.2mm 1mm; min-height: 1.32em; }
+  .m:empty::before { content: attr(data-ph); color: #f2b3b3; white-space: pre-wrap; }
+
+  @media screen {
+    td.e { background: #fff5f5; }
+    td.e:hover { background: #ffecec; }
+    td.e:focus-within { background: #ffe3e3; box-shadow: inset 0 0 0 2px #ff6b6b; }
+    .inl { background: #fff0f0; box-shadow: inset 0 -2px 0 #ff9a9a; }
+    .inl:focus { background: #ffe3e3; box-shadow: inset 0 0 0 2px #ff6b6b; }
+    #t2body tr.r:focus-within .yb { display: none !important; }
+  }
+
+  /* ---------- 제목 + 결재 ---------- */
+  #head td, #head th { background: #fff; }
+  #head .title { text-align: left; padding: 0 0 0 0.6mm; font-weight: 700; }
+  #head .title .l1 { font-size: 16.4pt; line-height: 1; margin-top: 1.5mm; white-space: nowrap; letter-spacing: -.01em; }
+  #head .title .l2 { font-size: 15.2pt; line-height: 1; margin-top: 5mm; display: flex; align-items: center; white-space: nowrap; }
+  #head .title .l2 .gap { flex: 1 1 auto; min-width: 2mm; max-width: 13mm; }
+  #head .title .l2 .rest { flex: 1 1 0; }
+  .inl { display: inline-block; width: 1em; height: 1.35em; font-weight: 700; vertical-align: baseline; }
+  #fBan { width: 1.1em; }
+  #fName { width: 3.4em; margin: 0 1.5mm 0 5mm; }
+  #head .gyeol { font-size: 9pt; font-weight: 700; line-height: 2.4; }
+  #head th { height: 8.8mm; font-size: 9.4pt; font-weight: 700; }
+  #head th.n { font-size: 7.4pt; letter-spacing: -.08em; }
+  #head .sign { height: 17.2mm; }
+
+  /* ---------- 1. 학급 평가 현황 ---------- */
+  #t1 .r1 th { height: 5.2mm; }
+  #t1 .r2 th { height: 7.6mm; }
+  #t1 td { height: 14.3mm; }
+  #t1 td .f { height: 13.6mm; }
+
+  /* ---------- 2-가. 교과우수상 ---------- */
+  #t2 th { height: 5.8mm; }
+  #t2 td { height: 5.3mm; position: relative; }
+  #t2 td .f { height: 4.8mm; }
+  #t2 .sum td { height: 6.1mm; border-top: 0.55mm solid #000; text-align: right; font-weight: 700; font-size: 9pt; padding-right: 0.6mm; white-space: nowrap; }
+  #t2 .sum .inl { width: 11mm; height: 5mm; font-weight: 400; font-size: 8.5pt; }
+  #t2 .sum .sp { display: inline-block; width: 4mm; }
+  .yb { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; pointer-events: none; font-size: 8.5pt; color: #000; }
+  /* 마지막으로 입력된 줄 바로 아랫줄(아무것도 없으면 첫 줄) 과목명 칸에 표시 */
+  #t2body tr.r:first-child:not(:has(input:not(:placeholder-shown))):not(:has(~ tr.r input:not(:placeholder-shown))) .yb,
+  #t2body tr.r:has(input:not(:placeholder-shown)) + tr.r:not(:has(input:not(:placeholder-shown))):not(:has(~ tr.r input:not(:placeholder-shown))) .yb { display: flex; }
+
+  /* ---------- 2-나. 행동발달 ---------- */
+  #t3 th { height: 5.8mm; }
+  #t3 .names td { height: 18mm; }
+  #t3 .cnt td { height: 7.6mm; }
+  #t3 .cnt td .f { height: 7mm; }
+  #t3 .tot { border-left: 0.55mm solid #000; }
+
+  /* ---------- 인쇄 ---------- */
+  @media print {
+    body { background: #fff; }
+    .bar { display: none !important; }
+    .page { margin: 0; box-shadow: none; min-height: 0; height: 296mm; padding-bottom: 0; overflow: hidden; }
+    .f::placeholder { color: transparent; }
+    .m:empty::before { content: ''; }
+    body.pk .f { color: #000; }
+  }
+</style>
+</head>
+<body class="pk">
+
+<div class="bar">
+  <div class="guide"><b>빨간색(분홍 바탕) 칸</b>만 입력할 수 있습니다. 입력 내용은 이 컴퓨터에 자동 저장됩니다.</div>
+  <label><input type="checkbox" id="optBlack" checked> 인쇄할 때 검정 글씨로</label>
+  <button type="button" id="btnCalc" title="교과우수상 계·총계와 행동발달 인원을 입력 내용으로 계산해 채웁니다">수상 합계 자동 계산</button>
+  <button type="button" id="btnClear">입력 지우기</button>
+  <button type="button" class="main" id="btnPrint">인쇄 / PDF 저장</button>
+  <span class="saved" id="saved"></span>
+</div>
+
+<div class="page">
+
+  <!-- 제목 + 결재 -->
+  <table id="head">
+    <colgroup>
+      <col style="width:91.3mm"><col style="width:9.2mm">
+      <col style="width:16.66mm"><col style="width:16.66mm"><col style="width:16.66mm"><col style="width:16.66mm"><col style="width:16.66mm">
+    </colgroup>
+    <tr>
+      <td class="title" rowspan="2">
+        <div class="l1">2026학년도 2학기말 성적평가안</div>
+        <div class="l2">
+          <span>2학년&nbsp;</span><input class="f inl az" id="fBan" data-k="ban" inputmode="numeric" maxlength="2" placeholder="○" aria-label="반"><span>반</span>
+          <span class="gap"></span>
+          <span>담임교사:</span><input class="f inl az" id="fName" data-k="name" maxlength="8" placeholder="이름" aria-label="담임교사 이름"><span>(인)</span>
+          <span class="rest"></span>
+        </div>
+      </td>
+      <td class="gyeol" rowspan="2">결<br>재</td>
+      <th>계</th><th>학년부장</th><th class="n">교무기획부장</th><th>교 감</th><th>교 장</th>
+    </tr>
+    <tr><td class="sign"></td><td class="sign"></td><td class="sign"></td><td class="sign"></td><td class="sign"></td></tr>
+  </table>
+
+  <!-- 1. 학급 평가 현황 -->
+  <h2 style="margin:5.3mm 0 1.2mm">1. 학급 평가 현황</h2>
+  <table id="t1">
+    <colgroup>
+      <col style="width:17.2mm"><col style="width:15.15mm"><col style="width:15.15mm"><col style="width:15mm"><col style="width:15mm">
+      <col style="width:17.1mm"><col style="width:17.2mm"><col style="width:27.9mm"><col style="width:44.1mm">
+    </colgroup>
+    <tr class="r1">
+      <th rowspan="2">학기초<br>재적</th>
+      <th colspan="4">학기 중 재적 변동 상황</th>
+      <th rowspan="2">학기말<br>재적</th>
+      <th rowspan="2">평가<br>인원</th>
+      <th>별도 평가 대상자</th>
+      <th>성적평가</th>
+    </tr>
+    <tr class="r2 thick-b">
+      <th class="s">전•편입</th><th class="s">전출</th><th class="s">자퇴</th>
+      <th class="s">기타<br><small>(퇴학, 휴학 등)</small></th>
+      <th class="s">2/3미만 출석자<br>/직업교육위탁</th>
+      <th class="s" style="font-size:8.5pt">소점 평균</th>
+    </tr>
+    <tr>
+      <td class="e"><input class="f" data-k="a0" aria-label="학기초 재적"></td>
+      <td class="e"><input class="f" data-k="a1" data-dot value="·" aria-label="전편입"></td>
+      <td class="e"><input class="f" data-k="a2" data-dot value="·" aria-label="전출"></td>
+      <td class="e"><input class="f" data-k="a3" data-dot value="·" aria-label="자퇴"></td>
+      <td class="e"><input class="f" data-k="a4" data-dot value="·" aria-label="기타"></td>
+      <td class="e"><input class="f" data-k="a5" aria-label="학기말 재적"></td>
+      <td class="e"><input class="f" data-k="a6" aria-label="평가 인원"></td>
+      <td class="e"><input class="f" data-k="a7" data-dot value="·" aria-label="별도 평가 대상자"></td>
+      <td class="e"><input class="f" data-k="a8" aria-label="소점 평균"></td>
+    </tr>
+  </table>
+
+  <!-- 2. 제수상 대상자 현황 -->
+  <h2 style="margin:7.4mm 0 0">2. 제수상 대상자 현황</h2>
+  <h2 style="margin:0 0 1.6mm">가. 교과우수상 수상자</h2>
+  <table id="t2">
+    <colgroup><col style="width:46.4mm"><col style="width:109.8mm"><col style="width:27.6mm"></colgroup>
+    <thead>
+      <tr class="thick-b"><th>번호, 이름</th><th>과목명</th><th>계</th></tr>
+    </thead>
+    <tbody id="t2body">
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n0" aria-label="번호, 이름 1" placeholder="예) 17. 홍길동"></td>
+        <td class="e"><input class="f" data-k="s0" aria-label="과목명 1" placeholder="예) 문학"><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k0" aria-label="계 1" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n1" aria-label="번호, 이름 2" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s1" aria-label="과목명 2" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k1" aria-label="계 2" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n2" aria-label="번호, 이름 3" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s2" aria-label="과목명 3" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k2" aria-label="계 3" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n3" aria-label="번호, 이름 4" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s3" aria-label="과목명 4" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k3" aria-label="계 4" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n4" aria-label="번호, 이름 5" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s4" aria-label="과목명 5" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k4" aria-label="계 5" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n5" aria-label="번호, 이름 6" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s5" aria-label="과목명 6" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k5" aria-label="계 6" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n6" aria-label="번호, 이름 7" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s6" aria-label="과목명 7" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k6" aria-label="계 7" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n7" aria-label="번호, 이름 8" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s7" aria-label="과목명 8" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k7" aria-label="계 8" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n8" aria-label="번호, 이름 9" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s8" aria-label="과목명 9" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k8" aria-label="계 9" placeholder=" "></td>
+      </tr>
+      <tr class="r">
+        <td class="e"><input class="f" data-k="n9" aria-label="번호, 이름 10" placeholder=" "></td>
+        <td class="e"><input class="f" data-k="s9" aria-label="과목명 10" placeholder=" "><span class="yb">이 하 여 백</span></td>
+        <td class="e"><input class="f" data-k="k9" aria-label="계 10" placeholder=" "></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="sum">
+        <td colspan="3">
+          수상 인원 총 <input class="f inl" data-k="sumP" aria-label="수상 인원 총"> 명,<span class="sp"></span>교과우수상 총 <input class="f inl" data-k="sumA" aria-label="교과우수상 총"> 개
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2 style="margin:13.7mm 0 1.6mm">나. 행동발달부문 수상자</h2>
+  <table id="t3">
+    <colgroup><col style="width:51.8mm"><col style="width:51.8mm"><col style="width:51.8mm"><col style="width:28.4mm"></colgroup>
+    <tr class="thick-b">
+      <th>모범상</th><th>봉사상</th><th>선행상</th>
+      <th class="tot" rowspan="2" style="border-bottom:0.2mm solid #000">총계</th>
+    </tr>
+    <tr class="names">
+      <td class="e"><div class="f m" contenteditable="plaintext-only" spellcheck="false" data-k="b0" data-ph="번호. 이름&#10;(한 줄에 한 명)" role="textbox" aria-multiline="true" aria-label="모범상"></div></td>
+      <td class="e"><div class="f m" contenteditable="plaintext-only" spellcheck="false" data-k="b1" data-ph="번호. 이름" role="textbox" aria-multiline="true" aria-label="봉사상"></div></td>
+      <td class="e"><div class="f m" contenteditable="plaintext-only" spellcheck="false" data-k="b2" data-ph="번호. 이름" role="textbox" aria-multiline="true" aria-label="선행상"></div></td>
+    </tr>
+    <tr class="cnt">
+      <td class="e"><input class="f" data-k="c0" aria-label="모범상 인원"></td>
+      <td class="e"><input class="f" data-k="c1" aria-label="봉사상 인원"></td>
+      <td class="e"><input class="f" data-k="c2" aria-label="선행상 인원"></td>
+      <td class="e tot"><input class="f" data-k="c3" aria-label="총계"></td>
+    </tr>
+  </table>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'yangji-2026-2-seongjeok-pyeonggaan-v1';
+  var ROWS = 10;          // 교과우수상 줄 수 (원본 양식과 동일)
+
+  var fields = Array.prototype.slice.call(document.querySelectorAll('[data-k]'));
+  var isInput = function (el) { return el.tagName === 'INPUT'; };
+  var getV = function (el) { return isInput(el) ? el.value : el.innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, ''); };
+  var setV = function (el, v) { if (isInput(el)) el.value = v; else el.textContent = v; };
+
+  // 여러 줄 칸: 서식 없는 글자만 입력
+  document.querySelectorAll('.m').forEach(function (el) {
+    if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true');
+    el.spellcheck = false;
+    el.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var t = (e.clipboardData || window.clipboardData).getData('text');
+      document.execCommand('insertText', false, t);
+    });
+    el.addEventListener('input', function () { if (!el.innerText.trim()) el.innerHTML = ''; });
+  });
+
+  // 제목 줄 입력칸 폭 자동 조절
+  var ctx = document.createElement('canvas').getContext('2d');
+  function autosize(el) {
+    var cs = getComputedStyle(el);
+    ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var t = el.value || el.placeholder || '';
+    el.style.width = Math.ceil(ctx.measureText(t).width + 4) + 'px';
+  }
+  var azs = Array.prototype.slice.call(document.querySelectorAll('.az'));
+
+  function updateTitle() {
+    var ban = getV(document.getElementById('fBan')).trim();
+    document.title = '2026학년도 2학기말 성적평가안(2-' + (ban || '0') + ')';
+  }
+
+  var savedEl = document.getElementById('saved');
+  var savedTimer;
+  function save() {
+    var data = { _black: document.getElementById('optBlack').checked };
+    fields.forEach(function (el) { data[el.dataset.k] = getV(el); });
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      savedEl.textContent = '자동 저장됨';
+      clearTimeout(savedTimer);
+      savedTimer = setTimeout(function () { savedEl.textContent = ''; }, 1500);
+    } catch (e) { savedEl.textContent = ''; }
+  }
+
+  function refresh() {
+    azs.forEach(autosize);
+    updateTitle();
+  }
+
+  // 불러오기
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+  fields.forEach(function (el) {
+    var v = saved && typeof saved[el.dataset.k] === 'string' ? saved[el.dataset.k] : '';
+    if (!v && el.hasAttribute('data-dot')) v = '·';
+    setV(el, v);
+  });
+  if (saved && saved._black === false) {
+    document.getElementById('optBlack').checked = false;
+    document.body.classList.remove('pk');
+  }
+
+  // 입력 이벤트
+  fields.forEach(function (el, idx) {
+    el.addEventListener('input', function () { refresh(); save(); });
+    if (isInput(el)) {
+      el.autocomplete = 'off';
+      el.spellcheck = false;
+      el.addEventListener('focus', function () { setTimeout(function () { el.select(); }, 0); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          var next = fields[idx + 1];
+          if (next) next.focus();
+        }
+      });
+      if (el.hasAttribute('data-dot')) {
+        el.addEventListener('blur', function () { if (!el.value.trim()) { el.value = '·'; save(); } });
+      }
+    }
+  });
+
+  // 칸 아무 곳이나 눌러도 입력되게
+  document.querySelectorAll('td.e').forEach(function (td) {
+    td.addEventListener('mousedown', function (e) {
+      if (e.target !== td) return;
+      var f = td.querySelector('.f');
+      if (f) { e.preventDefault(); f.focus(); }
+    });
+  });
+
+  // 수상 합계 자동 계산
+  document.getElementById('btnCalc').addEventListener('click', function () {
+    var q = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
+    var names = {}, people = 0, awards = 0;
+    for (var i = 0; i < ROWS; i++) {
+      var n = q('n' + i).value.replace(/\s+/g, '');
+      var s = q('s' + i).value.trim();
+      var k = q('k' + i);
+      if (n && !names[n]) { names[n] = true; people++; }
+      if (s && !k.value.trim()) k.value = String(s.split(/[,，、]/).filter(function (x) { return x.trim(); }).length);
+      var kv = parseInt(k.value, 10);
+      if (!isNaN(kv)) awards += kv;
+    }
+    q('sumP').value = String(people);
+    q('sumA').value = String(awards);
+    var total = 0;
+    for (var j = 0; j < 3; j++) {
+      var c = getV(q('b' + j)).split('\n').filter(function (x) { return x.trim(); }).length;
+      q('c' + j).value = String(c);
+      total += c;
+    }
+    q('c3').value = String(total);
+    refresh(); save();
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function () {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    refresh();
+    window.print();
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function () {
+    if (!confirm('입력한 내용을 모두 지울까요?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    fields.forEach(function (el) { setV(el, el.hasAttribute('data-dot') ? '·' : ''); });
+    refresh();
+  });
+
+  document.getElementById('optBlack').addEventListener('change', function (e) {
+    document.body.classList.toggle('pk', e.target.checked);
+    save();
+  });
+
+  refresh();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+})();
+</script>
+</body>
+</html>
