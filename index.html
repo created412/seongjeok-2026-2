@@ -36,6 +36,18 @@
   .bar button.main { background: #2563eb; border-color: #2563eb; font-weight: 700; }
   .bar button.main:hover { background: #1d4ed8; }
 
+  .bar .guide b.g { color: #86efac; }
+  .bar .substat { display: block; font-size: 12.5px; color: #86efac; }
+  .bar .substat.warn { color: #fde68a; }
+  .bar button.submit, .submit-area button.submit { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+  .bar button.submit:hover, .submit-area button.submit:hover { background: #15803d; }
+  button.submit:disabled { opacity: .6; cursor: default; }
+  .submit-area { width: 210mm; max-width: 100%; margin: -16px auto 60px; text-align: center; }
+  .submit-area button.submit { font: inherit; font-size: 17px; padding: 13px 60px; border-radius: 8px; border: 1px solid #16a34a; cursor: pointer; }
+  .submit-area p { margin: 10px 0 0; font-size: 13.5px; color: #4b5563; }
+  .submit-area p.ok { color: #15803d; font-weight: 700; }
+  .submit-area p.warn { color: #b45309; font-weight: 700; }
+
   /* ---------- A4 용지 ---------- */
   .page {
     width: 210mm; min-height: 297mm;
@@ -125,7 +137,7 @@
   /* ---------- 인쇄 ---------- */
   @media print {
     body { background: #fff; }
-    .bar { display: none !important; }
+    .bar, .submit-area { display: none !important; }
     .page { margin: 0; box-shadow: none; min-height: 0; height: 296mm; padding-bottom: 0; overflow: hidden; }
     .f::placeholder { color: transparent; }
     .m:empty::before { content: ''; }
@@ -136,11 +148,12 @@
 <body class="pk">
 
 <div class="bar">
-  <div class="guide"><b>빨간색(분홍 바탕) 칸</b>만 입력할 수 있습니다. 입력 내용은 이 컴퓨터에 자동 저장됩니다.</div>
+  <div class="guide"><b>빨간색(분홍 바탕) 칸</b>을 입력한 뒤 <b class="g">제출</b>을 눌러 주세요. 입력 내용은 이 컴퓨터에 자동 저장됩니다.<span class="substat" id="subStat"></span></div>
   <label><input type="checkbox" id="optBlack" checked> 인쇄할 때 검정 글씨로</label>
   <button type="button" id="btnCalc" title="교과우수상 계·총계와 행동발달 인원을 입력 내용으로 계산해 채웁니다">수상 합계 자동 계산</button>
   <button type="button" id="btnClear">입력 지우기</button>
-  <button type="button" class="main" id="btnPrint">인쇄 / PDF 저장</button>
+  <button type="button" id="btnPrint">인쇄 / PDF 저장</button>
+  <button type="button" class="submit" id="btnSubmit">제출</button>
   <span class="saved" id="saved"></span>
 </div>
 
@@ -293,6 +306,11 @@
 
 </div>
 
+<div class="submit-area">
+  <button type="button" class="submit" id="btnSubmit2">제출하기</button>
+  <p id="subStat2">다 입력했으면 제출을 눌러 주세요. 제출한 뒤 고칠 것이 있으면 고쳐서 다시 제출하면 됩니다.</p>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -364,7 +382,7 @@
 
   // 입력 이벤트
   fields.forEach(function (el, idx) {
-    el.addEventListener('input', function () { refresh(); save(); });
+    el.addEventListener('input', function () { refresh(); save(); markDirty(); });
     if (isInput(el)) {
       el.autocomplete = 'off';
       el.spellcheck = false;
@@ -413,7 +431,7 @@
       total += c;
     }
     q('c3').value = String(total);
-    refresh(); save();
+    refresh(); save(); markDirty();
   });
 
   document.getElementById('btnPrint').addEventListener('click', function () {
@@ -426,13 +444,79 @@
     if (!confirm('입력한 내용을 모두 지울까요?')) return;
     try { localStorage.removeItem(KEY); } catch (e) {}
     fields.forEach(function (el) { setV(el, el.hasAttribute('data-dot') ? '·' : ''); });
-    refresh();
+    try { localStorage.removeItem(SUBKEY); } catch (e) {}
+    refresh(); showSubmitState();
   });
 
   document.getElementById('optBlack').addEventListener('change', function (e) {
     document.body.classList.toggle('pk', e.target.checked);
     save();
   });
+
+  // ---------- 제출 (서버에 저장, 성적 담당 선생님만 열람) ----------
+  var FB = { apiKey: 'AIzaSyBu0eI6GhkOb4w1BrwMmmsPq3smuaBFnas', authDomain: 'project-1b074.firebaseapp.com', projectId: 'project-1b074', appId: '1:621182089213:web:57863be4ba07dd8cf40b94' };
+  var COL = 'gradeplan2026_2';
+  var SUBKEY = KEY + '-submitted';
+  var submitting = false;
+  var subBtns = [document.getElementById('btnSubmit'), document.getElementById('btnSubmit2')];
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var DEFAULT_MSG = document.getElementById('subStat2').textContent;
+
+  function getSub() { try { return JSON.parse(localStorage.getItem(SUBKEY) || 'null'); } catch (e) { return null; } }
+  function showSubmitState() {
+    var s = getSub(), a = document.getElementById('subStat'), b = document.getElementById('subStat2');
+    a.className = 'substat'; b.className = '';
+    if (!s) { a.textContent = ''; b.textContent = DEFAULT_MSG; return; }
+    var d = new Date(s.at), when = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    if (s.dirty) {
+      a.textContent = when + ' 제출 후 내용을 고쳤습니다. 다시 제출해야 반영됩니다.'; a.className = 'substat warn';
+      b.textContent = a.textContent; b.className = 'warn';
+    } else {
+      a.textContent = '2학년 ' + s.cls + '반 ' + s.name + ' 선생님 제출 완료 (' + when + ')';
+      b.textContent = a.textContent + ' · 고칠 것이 있으면 고쳐서 다시 제출하면 됩니다.'; b.className = 'ok';
+    }
+  }
+  function markDirty() {
+    var s = getSub();
+    if (s && !s.dirty) { s.dirty = true; try { localStorage.setItem(SUBKEY, JSON.stringify(s)); } catch (e) {} showSubmitState(); }
+  }
+  function setBusy(on) {
+    submitting = on;
+    subBtns.forEach(function (b, i) { b.disabled = on; b.textContent = on ? '제출 중…' : (i === 0 ? '제출' : '제출하기'); });
+  }
+  async function submitForm() {
+    if (submitting) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    refresh();
+    var data = {};
+    fields.forEach(function (el) { data[el.dataset.k] = getV(el); });
+    var ban = String(data.ban || '').replace(/[^0-9]/g, '').replace(/^0+/, ''), name = String(data.name || '').trim();
+    if (!/^([1-9]|10)$/.test(ban)) { alert('반을 1~10 사이 숫자로 입력해 주세요.'); document.getElementById('fBan').focus(); return; }
+    if (!name) { alert('담임교사 이름을 입력해 주세요.'); document.getElementById('fName').focus(); return; }
+    var missing = ['a0', 'a5', 'a6', 'a8'].filter(function (k) { return !String(data[k] || '').trim(); }).length;
+    if (missing && !confirm('학급 평가 현황에 빈 칸이 ' + missing + '개 있습니다. 그대로 제출할까요?')) return;
+    var json = JSON.stringify(data);
+    if (json.length > 6000) { alert('입력 내용이 너무 깁니다. 내용을 줄여 주세요.'); return; }
+    if (!confirm('2학년 ' + ban + '반 ' + name + ' 선생님 성적평가안을 제출할까요?')) return;
+    setBusy(true);
+    try {
+      var base = 'https://www.gstatic.com/firebasejs/10.12.5/';
+      var mods = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]);
+      var app = mods[0].getApps().length ? mods[0].getApp() : mods[0].initializeApp(FB);
+      var fsm = mods[1], db = fsm.getFirestore(app);
+      await Promise.race([
+        fsm.addDoc(fsm.collection(db, COL), { cls: ban, teacher: name.slice(0, 20), json: json, submitted: fsm.serverTimestamp() }),
+        new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 20000); })
+      ]);
+      try { localStorage.setItem(SUBKEY, JSON.stringify({ cls: ban, name: name, at: Date.now(), dirty: false })); } catch (e) {}
+      showSubmitState();
+      alert('제출되었습니다.\n2학년 ' + ban + '반 ' + name + ' 선생님');
+    } catch (e) {
+      alert('제출하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.\n(' + ((e && (e.code || e.message)) || e) + ')');
+    } finally { setBusy(false); }
+  }
+  subBtns.forEach(function (b) { b.addEventListener('click', submitForm); });
+  showSubmitState();
 
   refresh();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
