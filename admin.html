@@ -144,7 +144,7 @@ function renderBoard() {
     const list = groups[c] || [];
     if (list.length) {
       done.push(c);
-      rows += `<tr><td>2학년 ${c}반</td><td>${esc(list[0].teacher)}</td><td class="ok">제출</td><td>${fmt(list[0].at)}${list.length > 1 ? ` <small>(총 ${list.length}번 제출, 최신 것 표시)</small>` : ''}</td><td><a data-go="${c}">보기</a></td></tr>`;
+      rows += `<tr><td>2학년 ${c}반</td><td>${esc(list[0].teacher)}</td><td class="ok">제출</td><td>${fmt(list[0].at)}${list.length > 1 ? ` <small>(총 ${list.length}회 제출, 누적본 표시)</small>` : ''}</td><td><a data-go="${c}">보기</a></td></tr>`;
     } else {
       missing.push(c);
       rows += `<tr><td>2학년 ${c}반</td><td></td><td class="no">미제출</td><td></td><td></td></tr>`;
@@ -171,7 +171,19 @@ function renderSub(c) {
     (list.length > 1 ? `<select title="제출 기록">${list.map((s, i) => `<option value="${s.id}"${s.id === cur.id ? ' selected' : ''}>${fmt(s.at)} 제출${i === 0 ? ' (최신)' : ''}</option>`).join('')}</select>` : '') +
     `<button type="button" class="p1">이 반만 인쇄</button><button type="button" class="del">이 제출 삭제</button>`;
   wrap.appendChild(strip);
-  wrap.appendChild(renderPage(cur));
+  let shown = cur;
+  if (cur.id === list[0].id && list.length > 1) {
+    const combined = {};
+    list.slice().reverse().forEach((s) => {
+      let part = {};
+      try { part = JSON.parse(s.json) || {}; } catch (e) { part = {}; }
+      Object.keys(part).forEach((k) => {
+        if (typeof part[k] === 'string' && part[k].trim()) combined[k] = part[k];
+      });
+    });
+    shown = { ...cur, json: JSON.stringify(combined) };
+  }
+  wrap.appendChild(renderPage(shown));
   const sel = strip.querySelector('select');
   if (sel) sel.addEventListener('change', () => { chosen[c] = sel.value; wrap.replaceWith(renderSub(c)); });
   strip.querySelector('.p1').addEventListener('click', () => printOne(wrap, c));
