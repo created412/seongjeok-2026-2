@@ -493,11 +493,9 @@
     var ban = String(data.ban || '').replace(/[^0-9]/g, '').replace(/^0+/, ''), name = String(data.name || '').trim();
     if (!/^([1-9]|10)$/.test(ban)) { alert('반을 1~10 사이 숫자로 입력해 주세요.'); document.getElementById('fBan').focus(); return; }
     if (!name) { alert('담임교사 이름을 입력해 주세요.'); document.getElementById('fName').focus(); return; }
-     ['a0', 'a5', 'a6', 'a8'].filter(function (k) { return !String(data[k] || '').trim(); }).length;
-    if (missing && !confirm('학급 평가 현황에 빈 칸이 ' + missing + '개 있습니다. 그대로 제출할까요?')) return;
     var json = JSON.stringify(data);
     if (json.length > 6000) { alert('입력 내용이 너무 깁니다. 내용을 줄여 주세요.'); return; }
-    if (!confirm('2학년 ' + ban + '반 ' + name + ' 선생님 성적평가안을 제출할까요?')) return;
+    if (!confirm('2학년 ' + ban + '반 ' + name + ' 선생님, 이번에 입력한 내용만 추가 제출할까요?\n\n이전에 제출한 내용은 유지되고, 나중에 다시 제출하면 누적본이 갱신됩니다.')) return;
     setBusy(true);
     try {
       var base = 'https://www.gstatic.com/firebasejs/10.12.5/';
