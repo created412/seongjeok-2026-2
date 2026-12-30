@@ -47,6 +47,12 @@
   .azs:empty { min-width: 1em; }
   .azs.nm { margin: 0 1.5mm 0 5mm; }
   #pages { padding-bottom: 40px; }
+  /* 수합 화면은 완성본이므로 원본 양식처럼 검정 글씨·흰 바탕으로 표시 */
+  #pages .page .f { color: #000; }
+  @media screen {
+    #pages .page td.e:not(:hover):not(:focus-within) { background: #fff; }
+    #pages .page .inl:not(:focus) { background: transparent; box-shadow: none; }
+  }
 
   @media print {
     .abar, .board, .strip, .login, .loading, .empty { display: none !important; }
@@ -116,12 +122,22 @@ async function loadTemplate() {
   template = doc.querySelector('.page');
 }
 
+// 수상자 표기를 양식대로 "번호. 이름"으로 통일 (20508 김성진, 23,허성윤, 9 신소현 → 8. 김성진 …)
+function asNumName(line) {
+  const t = line.trim();
+  const m = t.match(/^(?:2(?:0[1-9]|10)(\d\d)|(\d{1,2}))\s*[.,]?\s*([^\d.,\s].*)$/);
+  return m ? `${Number(m[1] || m[2])}. ${m[3].trim()}` : t;
+}
+
 function renderPage(sub) {
   const pg = document.importNode(template, true);
   let data = {};
   try { data = JSON.parse(sub.json) || {}; } catch (e) { data = {}; }
   pg.querySelectorAll('[data-k]').forEach((el) => {
-    const v = typeof data[el.dataset.k] === 'string' ? data[el.dataset.k] : '';
+    let v = typeof data[el.dataset.k] === 'string' ? data[el.dataset.k] : '';
+    if (el.classList.contains('m')) v = v.split('\n').map(asNumName).filter(Boolean).join('\n');
+    if (v.trim() === '·') v = '•';
+    if (!v.trim() && (el.classList.contains('m') || el.closest('.cnt') || el.hasAttribute('data-dot'))) v = '•';
     if (el.tagName === 'INPUT' && el.classList.contains('az')) {
       const sp = document.createElement('span');
       sp.className = 'f inl azs' + (el.id === 'fName' ? ' nm' : '');
